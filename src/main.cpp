@@ -10,7 +10,7 @@
 #include <Windows.h>
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 0, 0, 0 },
+	.Version = REL::Version{ 1, 0, 1, 0 },
 	.Name = "SimplyCancelSpells",
 	.Author = "A.V.G.V.S",
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary);
@@ -122,9 +122,13 @@ namespace
 
 		static void Install()
 		{
+			// PlayerInputHandler::ProcessButton is vfunc 0x4. Skyrim 1.7.99 added two vfuncs before it
+			// (motion gesture and sixaxis input), which moved it to 0x6.
+			const bool   is1799 = REL::Module::get().version() >= REL::Version(1, 7, 99, 0);
+			const auto   index = is1799 ? std::size_t{ 0x6 } : std::size_t{ 0x4 };
 			REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_ReadyWeaponHandler[0] };
-			_ProcessButton = vtbl.write_vfunc(0x4, ProcessButton);  // PlayerInputHandler::ProcessButton
-			SKSE::log::info("Ready/Sheathe hook installed");
+			_ProcessButton = vtbl.write_vfunc(index, ProcessButton);
+			SKSE::log::info("Ready/Sheathe hook installed (vfunc 0x{:X})", index);
 		}
 	};
 }
@@ -133,7 +137,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SetUpLog();
-	SKSE::log::info("Simply Cancel Spells 1.0.0, game {}", a_skse->RuntimeVersion().string());
+	SKSE::log::info("Simply Cancel Spells 1.0.1, game {}", a_skse->RuntimeVersion().string());
 	LoadSettings();
 	ReadyWeaponHook::Install();
 	return true;

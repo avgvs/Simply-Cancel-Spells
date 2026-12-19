@@ -1,6 +1,6 @@
 # Simply Cancel Spells
 
-An SKSE plugin for Skyrim Special Edition and Anniversary Edition.
+An SKSE plugin for Skyrim Special Edition and Anniversary Edition, 1.5.97 through 1.7.x.
 
 Press **Ready/Sheathe** (R by default) while a spell is being charged, held ready, or concentrated, and the spell is **cancelled**, with your hands still raised. Nothing is sheathed. When no spell is in the making, Ready/Sheathe works as always.
 
@@ -39,6 +39,8 @@ git clone --recurse-submodules <this repository>
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static
 cmake --build build --config Release
 ```
+
+CMake applies `patches/commonlibsse-ng-skyrim-1.7.patch` to the CommonLibSSE-NG submodule on configure. CharmedBaryon's CommonLibSSE-NG (MIT) predates Skyrim 1.7.99; the patch adds the new address library format and the SKSE flag that SKSE 2.3+ requires to load a plugin on 1.7.
 
 The plugin is `build\Release\SimplyCancelSpells.dll`. It installs to `Data\SKSE\Plugins\`, together with `SimplyCancelSpells.ini`.
 
